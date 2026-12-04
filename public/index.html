@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launchpad Survival: how many Solana launches are still alive?</title>
+<meta name="description" content="Every token a Solana launchpad created in a given hour, checked again 1, 3 and 7 days later. Live, from CoinGecko onchain data.">
+<style>
+:root{--bg:#f6f4ef;--ink:#1b1b1b;--mute:#6b6b6b;--line:#dcd8cf;--alive:#1f8a5b;--fading:#d9a23b;--dead:#c9c4ba;--card:#fffdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 20px 72px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1{font:700 clamp(30px,5vw,48px)/1.1 Georgia,"Times New Roman",serif;margin:8px 0 14px;letter-spacing:-.01em}
+.lede{font-size:18px;color:#333;max-width:62ch;margin:0 0 28px}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 34px}
+.big div{flex:1 1 200px;border-top:3px solid var(--ink);padding-top:10px}
+.big b{display:block;font:700 40px/1.1 Georgia,serif}.big span{color:var(--mute);font-size:14px}
+h2{font:700 24px/1.2 Georgia,serif;margin:44px 0 6px}.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.lp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:12px}
+.lp h3{margin:0 0 10px;font-size:17px}.row{display:grid;grid-template-columns:70px 1fr 150px;gap:12px;align-items:center;margin:6px 0;font-size:14px}
+.bar{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--dead)}
+.bar i{display:block;height:100%}.a{background:var(--alive)}.f{background:var(--fading)}
+.n{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:0 0 12px;flex-wrap:wrap}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}.tok{display:flex;gap:8px;align-items:center}.tok img{width:20px;height:20px;border-radius:50%}
+.wrap{overflow-x:auto}.note{color:#444;font-size:15px;max-width:70ch}a{color:#0b5c8a}
+.empty{color:var(--mute);font-style:italic}
+</style></head><body><main>
+<div class="kicker">Solana launchpads · live study</div>
+<h1>How many new Solana tokens are still alive a week later?</h1>
+<p class="lede">We take every token a launchpad created in one hour, then check each of them again 1, 3 and 7 days
+later: is there still real liquidity, and is anyone still trading it?</p>
+<div class="big" id="big"></div>
+<h2>By launchpad</h2>
+<p class="sub">Share of an hour's launches in each state at 1, 3 and 7 days. Hover a bar for counts.</p>
+<div class="legend"><span><i class="sw a"></i>alive: ≥ $5k liquidity and ≥ $1k traded in 24 h</span><span><i class="sw f"></i>fading: some trading, little liquidity</span><span><i class="sw" style="background:var(--dead)"></i>dead: under $100 traded in 24 h</span></div>
+<div id="lps"></div>
+<h2>The survivors</h2>
+<p class="sub">Every token from our cohorts that is still alive, largest first.</p>
+<div class="wrap"><table><thead><tr><th>Token</th><th>Launchpad</th><th class="r">Checked at</th><th class="r">Market cap</th><th class="r">Liquidity</th><th class="r">24 h volume</th></tr></thead><tbody id="surv"></tbody></table></div>
+<h2>Cohorts</h2>
+<p class="sub">Each row is one hour of launches. <b>Tracked</b> cohorts are recorded live every 6 hours and re-checked as they age; <b>seed</b> cohorts were read back from history on day one.</p>
+<div class="wrap"><table><thead><tr><th>Cohort (UTC)</th><th>Type</th><th class="r">Launches</th><th class="r">Alive 1 d</th><th class="r">Alive 3 d</th><th class="r">Alive 7 d</th></tr></thead><tbody id="coh"></tbody></table></div>
+<h2>How this is measured</h2>
+<p class="note">Launches come from the CoinGecko onchain megafilter: every pool a launchpad (Pump.fun, Raydium LaunchLab,
+LetsBonk.fun, Meteora DBC, Bags, Moonit) created on Solana in a given hour. For each token we then read its total
+liquidity across <i>all</i> its pools, so a token that graduated from the bonding curve to a DEX still counts, plus its
+24 h volume and market cap, from the CoinGecko onchain token endpoint. Liquidity alone cannot call a token dead: an
+untouched bonding curve still reports a few thousand dollars of virtual reserve, so "dead" is decided by volume.</p>
+<p class="note">Seed cohorts are as complete as the megafilter's history for that hour, which thins out for older hours
+and for smaller launchpads. Tracked cohorts are recorded when the hour is fresh, so they are complete. Raw data, the code
+and every check are in the <a href="https://github.com/nurettebayosa/launchpad-survival">open repository</a>
+(<a href="https://github.com/nurettebayosa/launchpad-survival/blob/main/data/summary.json">summary.json</a>). Not financial advice.</p>
+<p class="note" id="upd"></p>
+</main><script>
+const SRC="https://raw.githubusercontent.com/nurettebayosa/launchpad-survival/main/data/summary.json";
+const $=s=>document.querySelector(s);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=v=>v>=1e6?"$"+(v/1e6).toFixed(2)+"M":v>=1e3?"$"+(v/1e3).toFixed(1)+"k":"$"+Math.round(v);
+const AGE={"24":"1 day","72":"3 days","168":"7 days"};
+fetch(SRC+"?t="+Date.now()).then(r=>r.json()).catch(()=>fetch("/summary.json").then(r=>r.json())).then(d=>{
+  const L=d.launchpads,ov=d.overall;let tot={},al={};
+  for(const dex in ov)for(const a in ov[dex]){const s=ov[dex][a];tot[a]=(tot[a]||0)+s.n;al[a]=(al[a]||0)+Math.round(s.n*s.alive_pct/100)}
+  $("#big").innerHTML=d.ages_h.filter(a=>tot[a]).map(a=>`<div><b>${al[a]} of ${tot[a].toLocaleString()}</b><span>launches still alive after ${AGE[a]}</span></div>`).join("");
+  const order=Object.keys(L).filter(k=>ov[k]).sort((a,b)=>(ov[b]["24"]?.n||0)-(ov[a]["24"]?.n||0));
+  $("#lps").innerHTML=order.map(dex=>`<div class="lp"><h3>${esc(L[dex])}</h3>${d.ages_h.map(a=>{const s=ov[dex][a];if(!s)return"";
+   return `<div class="row"><span>${AGE[a]}</span><div class="bar" title="alive ${s.alive_pct}% · fading ${s.fading_pct}% · dead ${s.dead_pct}% of ${s.n}"><i class="a" style="width:${s.alive_pct}%"></i><i class="f" style="width:${s.fading_pct}%"></i></div><span class="n">${s.alive_pct}% alive · n=${s.n.toLocaleString()}</span></div>`}).join("")}</div>`).join("");
+  $("#surv").innerHTML=d.survivors.length?d.survivors.map(s=>`<tr><td><div class="tok">${s.image&&s.image.startsWith("http")?`<img src="${esc(s.image)}" alt="">`:""}<a href="https://www.geckoterminal.com/solana/tokens/${esc(s.mint)}" target="_blank" rel="noopener">${esc(s.symbol||s.name)}</a></div></td><td>${esc(L[s.dex]||s.dex)}</td><td class="r">${AGE[s.age_h]}</td><td class="r">${usd(s.mcap_usd)}</td><td class="r">${usd(s.liquidity_usd)}</td><td class="r">${usd(s.volume_24h_usd)}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">None yet.</td></tr>`;
+  $("#coh").innerHTML=d.cohorts.slice().reverse().map(c=>{const n=Object.values(c.checks)[0];let launches=0;for(const dex in n)for(const a in n[dex])launches+=n[dex][a].n;
+   const cell=a=>{const x=c.checks[a];if(!x)return"–";let t=0,al=0;for(const dex in x)for(const k in x[dex]){t+=x[dex][k].n;al+=Math.round(x[dex][k].n*x[dex][k].alive_pct/100)}return `${al} (${(100*al/t).toFixed(1)}%)`};
+   const when=c.cohort.replace(/-bf\d+$/,"").replace("T"," ").replace(/(\d\d)(\d\d)$/,"$1:$2");
+   return `<tr><td>${c.source==="backfill"?"launched ~"+AGE[Object.keys(c.checks)[0]]+" before "+when:when}</td><td>${c.source==="backfill"?"seed":"tracked"}</td><td class="r">${launches.toLocaleString()}</td><td class="r">${cell("24")}</td><td class="r">${cell("72")}</td><td class="r">${cell("168")}</td></tr>`}).join("");
+  $("#upd").textContent="Data updated "+new Date(d.updated_at).toUTCString()+" · "+d.tokens_checked.toLocaleString()+" token checks so far.";
+});
+</script></body></html>

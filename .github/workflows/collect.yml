@@ -1,0 +1,29 @@
+name: collect
+on:
+  schedule:
+    - cron: "7 */6 * * *"   # every 6 hours
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: collect
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/run.py
+        env:
+          COINGECKO_PRO_API_KEY: ${{ secrets.COINGECKO_PRO_API_KEY }}
+      - name: Commit data
+        run: |
+          cp data/summary.json public/summary.json
+          git config user.name "survival-bot"
+          git config user.email "survival-bot@users.noreply.github.com"
+          git add data public/summary.json
+          git diff --cached --quiet || git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
